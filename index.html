@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Գաղտնի Սանտա (Père Noël Secret)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Noto Sans Armenian & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Canvas Confetti for celebratory reveal -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Armenian"', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        pine: {
+                            800: '#163828',
+                            900: '#0F291E',
+                            950: '#091A13',
+                        },
+                        crimson: {
+                            600: '#C82333',
+                            700: '#A71D2A',
+                            800: '#82141F',
+                        },
+                        gold: {
+                            400: '#F4CE6A',
+                            500: '#E5B84B',
+                            600: '#C6972C',
+                        },
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F7F2E9',
+                            200: '#EDE4D3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top center, #183E2C 0%, #0C2117 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Subtle card shadow and border */
+        .festive-card {
+            background: rgba(253, 251, 247, 0.97);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(229, 184, 75, 0.35);
+        }
+
+        /* Gift box bounce animation */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        .gift-float {
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F291E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C5E45;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E5B84B;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-crimson-600 selection:text-white">
+
+    <!-- Falling Snow Canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <div class="bg-pine-900 text-cream-50 border border-gold-500/50 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm sm:text-base font-medium">
+            <i class="fa-solid fa-circle-check text-gold-400 text-lg"></i>
+            <span id="toast-message">Պատճենված է (Copié !)</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="content-wrapper max-w-3xl mx-auto px-4 py-8 sm:py-12">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-crimson-600 to-crimson-800 text-gold-400 shadow-lg border border-gold-400/40 mb-4">
+                <i class="fa-solid fa-gifts text-3xl"></i>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-cream-50 tracking-tight drop-shadow-sm">
+                Գաղտնի Սանտա
+                <span class="block text-xl sm:text-2xl font-semibold text-gold-400 mt-1">(Père Noël Secret)</span>
+            </h1>
+            <p class="text-cream-200/85 text-sm sm:text-base mt-3 max-w-xl mx-auto leading-relaxed">
+                Ամանորյա վիճակահանություն ընկերների և ընտանիքի համար
+                <span class="block text-xs sm:text-sm text-cream-200/70 mt-0.5">(Tirage au sort de Noël entre amis et en famille)</span>
+            </p>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: ORGANIZER SETUP VIEW                              -->
+        <!-- ========================================================= -->
+        <main id="organizer-view" class="festive-card rounded-3xl p-5 sm:p-8 transition-all">
+            
+            <!-- Instructions Banner -->
+            <div class="bg-cream-100 border border-cream-200 rounded-2xl p-4 mb-6 flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-xl bg-pine-800 text-gold-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                    <p class="font-semibold text-pine-900">
+                        Ինչպե՞ս է սա աշխատում (Comment ça marche ?)
+                    </p>
+                    <p>
+                        Մուտքագրեք մասնակիցների անունները, սեղմեք վիճակահանության կոճակը և ուղարկեք յուրաքանչյուրին իր անհատական հղումը։ Ոչ ոք չի իմանա մյուսների գաղտնիքը։
+                    </p>
+                    <p class="text-slate-500 italic">
+                        (Entrez les prénoms des participants, lancez le tirage et envoyez à chacun son lien unique. Personne ne verra les autres résultats !)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Participant Count Control & Bulk Input Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-pine-900">
+                        Մասնակիցներ <span class="text-sm font-medium text-slate-500">(Participants)</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">
+                        Ընդամենը՝ <span id="participant-count-badge" class="font-bold text-crimson-700">12</span> հոգի (Total : <span id="participant-count-badge-fr">12</span> personnes)
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleBulkModal()" class="text-xs sm:text-sm bg-cream-100 hover:bg-cream-200 text-pine-900 font-semibold px-3.5 py-2 rounded-xl border border-cream-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-ul text-crimson-600"></i>
+                        <span>Արագ ցուցակ <span class="hidden sm:inline">(Liste rapide)</span></span>
+                    </button>
+                    <button type="button" onclick="resetToDefaultCount()" title="Վերականգնել 12 դաշտ (Réinitialiser à 12)" class="text-xs sm:text-sm bg-cream-100 hover:bg-cream-200 text-slate-600 px-3 py-2 rounded-xl border border-cream-200 transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bulk Input Panel (Hidden by default) -->
+            <div id="bulk-panel" class="hidden mb-6 bg-cream-100 border border-gold-500/40 rounded-2xl p-4 animate-pop">
+                <label class="block text-xs sm:text-sm font-bold text-pine-900 mb-1.5">
+                    Տեղադրեք անունների ցուցակը՝ ամեն տողում մեկ անուն (Collez la liste des noms, un par ligne) :
+                </label>
+                <textarea id="bulk-textarea" rows="5" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm focus:outline-none focus:ring-2 focus:ring-pine-800" placeholder="Անի (Ani)&#10;Արամ (Aram)&#10;Մարիամ (Mariam)..."></textarea>
+                <div class="flex justify-end gap-2 mt-3">
+                    <button type="button" onclick="toggleBulkModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-800">
+                        Չեղարկել (Annuler)
+                    </button>
+                    <button type="button" onclick="applyBulkNames()" class="px-4 py-2 text-xs sm:text-sm font-bold bg-pine-800 hover:bg-pine-900 text-white rounded-xl transition">
+                        Կիրառել ցուցակը (Appliquer la liste)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Participants List Inputs -->
+            <div id="participants-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <!-- Inputs injected via JS -->
+            </div>
+
+            <!-- Add Participant Button -->
+            <button type="button" onclick="addParticipantRow()" class="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-pine-800/30 hover:border-pine-800 hover:bg-pine-800/5 text-pine-900 font-semibold text-sm transition flex items-center justify-center gap-2 mb-6">
+                <i class="fa-solid fa-plus text-crimson-600"></i>
+                <span>Ավելացնել մասնակից (Ajouter un participant)</span>
+            </button>
+
+            <!-- Optional Event Note / Budget -->
+            <div class="mb-6">
+                <label for="event-note" class="block text-sm font-bold text-pine-900 mb-1.5">
+                    <i class="fa-solid fa-note-sticky text-gold-600 mr-1.5"></i>
+                    Նշում կամ բյուջե՝ ոչ պարտադիր <span class="font-normal text-slate-500">(Note ou budget — optionnel)</span>
+                </label>
+                <input type="text" id="event-note" placeholder="Օրինակ՝ Բյուջեն՝ 10,000 դրամ / 20€ (Ex : Budget max 20€, remise le 31 décembre)" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-crimson-600 transition">
+            </div>
+
+            <!-- Error Message Box -->
+            <div id="setup-error" class="hidden mb-5 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5">
+                <i class="fa-solid fa-triangle-exclamation text-red-600 text-base"></i>
+                <span id="setup-error-text"></span>
+            </div>
+
+            <!-- Draw Action Button -->
+            <button type="button" onclick="runDraw()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-700 hover:to-crimson-800 text-white font-bold text-base sm:text-lg shadow-lg shadow-crimson-700/30 transform active:scale-[0.99] transition flex items-center justify-center gap-3">
+                <i class="fa-solid fa-shuffle text-gold-400 text-xl"></i>
+                <div class="text-left sm:text-center">
+                    <span>Խառնել և ստեղծել հղումներ</span>
+                    <span class="block sm:inline text-xs sm:text-base font-medium text-cream-100/90 sm:ml-1">(Tirer au sort et créer les liens)</span>
+                </div>
+            </button>
+
+            <!-- ========================================================= -->
+            <!-- GENERATED LINKS SECTION (Shown after draw)                -->
+            <!-- ========================================================= -->
+            <div id="results-section" class="hidden mt-8 pt-8 border-t-2 border-cream-200 animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-pine-900 flex items-center gap-2">
+                            <i class="fa-solid fa-link text-crimson-600"></i>
+                            <span>Անհատական հղումներ <span class="text-sm font-semibold text-slate-500">(Liens personnels)</span></span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                            Ուղարկեք յուրաքանչյուր մասնակցին իր հղումը (Envoyez à chaque participant son propre lien) :
+                        </p>
+                    </div>
+
+                    <!-- Spoiler Protection Toggle for Organizer -->
+                    <button type="button" id="toggle-spoilers-btn" onclick="toggleOrganizerSpoilers()" class="self-start sm:self-auto text-xs font-semibold bg-pine-800 text-cream-50 hover:bg-pine-900 px-3.5 py-2 rounded-xl transition flex items-center gap-2 shrink-0">
+                        <i id="spoiler-icon" class="fa-solid fa-eye"></i>
+                        <span id="spoiler-btn-text">Ցույց տալ ում ով է ընկել (Voir les résultats)</span>
+                    </button>
+                </div>
+
+                <!-- Warning if opened locally via file:// -->
+                <div id="local-file-warning" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 p-3.5 rounded-2xl text-xs leading-relaxed">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-amber-600"></i>
+                        Ուշադրություն (Attention) :
+                    </p>
+                    <p class="mt-1">
+                        Դուք բացել եք ֆայլը համակարգչից (<code>file://</code>): Որպեսզի հղումները աշխատեն ընկերների հեռախոսներով, տեղադրեք այս <code>index.html</code> ֆայլը <strong>GitHub Pages</strong>-ում։
+                        <span class="block text-amber-800/80 mt-0.5">(Vous ouvrez ce fichier localement. Hébergez ce fichier index.html sur GitHub Pages pour partager les liens avec vos amis !)</span>
+                    </p>
+                </div>
+
+                <!-- Generated Links Cards -->
+                <div id="links-list" class="space-y-3">
+                    <!-- Link cards injected via JS -->
+                </div>
+
+                <!-- Reset / Redraw Button -->
+                <div class="mt-6 flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-cream-200">
+                    <button type="button" onclick="runDraw()" class="text-xs sm:text-sm font-semibold text-crimson-700 hover:text-crimson-800 flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-red-50 transition">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Նորից խառնել (Relancer le tirage)</span>
+                    </button>
+                    <button type="button" onclick="copyAllLinksMessage()" class="text-xs sm:text-sm font-bold bg-cream-200 hover:bg-gold-400/40 text-pine-900 px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Պատճենել բոլոր հղումները միասին (Copier tout le message)</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: PARTICIPANT REVEAL VIEW (Opened via #hash link)   -->
+        <!-- ========================================================= -->
+        <section id="reveal-view" class="hidden festive-card rounded-3xl p-6 sm:p-10 text-center animate-pop">
+            
+            <!-- Greeting -->
+            <div class="inline-block px-4 py-1.5 rounded-full bg-pine-800/10 text-pine-900 font-bold text-xs sm:text-sm mb-4">
+                🎄 Ամանորյա գաղտնիք (Secret de Noël) 🎄
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-pine-900">
+                Բարև, <span id="reveal-giver-name" class="text-crimson-600"></span>!
+                <span class="block text-lg sm:text-xl font-semibold text-slate-600 mt-1">
+                    (Bonjour, <span id="reveal-giver-name-fr"></span> !)
+                </span>
+            </h2>
+
+            <p class="text-sm sm:text-base text-slate-600 mt-3 max-w-md mx-auto">
+                Ձեր Գաղտնի Սանտայի վիճակահանության արդյունքը պատրաստ է։ Սեղմեք ներքևի կոճակը՝ իմանալու համար, թե ում եք նվեր պատրաստելու։
+                <span class="block text-xs sm:text-sm text-slate-500 mt-1">
+                    (Votre tirage est prêt. Cliquez ci-dessous pour découvrir à qui vous allez offrir un cadeau.)
+                </span>
+            </p>
+
+            <!-- Interactive Gift Box Container -->
+            <div class="my-8 flex flex-col items-center justify-center">
+                
+                <!-- Closed State: Gift Box Button -->
+                <div id="gift-closed-box" class="w-full max-w-sm">
+                    <button type="button" onclick="openGiftReveal()" class="group w-full bg-gradient-to-b from-crimson-600 to-crimson-800 hover:from-crimson-500 hover:to-crimson-700 text-white rounded-3xl p-8 shadow-2xl shadow-crimson-800/35 border-2 border-gold-400/60 transition transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                        <div class="gift-float text-6xl sm:text-7xl mb-4 drop-shadow-md">
+                            🎁
+                        </div>
+                        <span class="block text-lg sm:text-xl font-extrabold tracking-wide text-cream-50">
+                            Բացել նվերը
+                        </span>
+                        <span class="block text-sm font-semibold text-gold-400 mt-0.5">
+                            (Ouvrir le cadeau)
+                        </span>
+                        <span class="inline-block mt-4 text-xs bg-white/15 px-3 py-1 rounded-full text-cream-100 group-hover:bg-white/25 transition">
+                            Սեղմեք այստեղ (Appuyez ici)
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Opened State: Recipient Card -->
+                <div id="gift-opened-box" class="hidden w-full max-w-md animate-pop">
+                    <div class="bg-gradient-to-br from-pine-900 via-pine-800 to-pine-950 text-cream-50 rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-gold-400 relative overflow-hidden">
+                        <div class="text-4xl mb-2">✨🎅✨</div>
+                        <p class="text-xs sm:text-sm uppercase tracking-wider text-gold-400 font-bold">
+                            Դուք նվեր եք պատրաստում՝
+                            <span class="block text-[11px] sm:text-xs font-medium text-cream-200/80 normal-case mt-0.5">
+                                (Vous offrez un cadeau à :)
+                            </span>
+                        </p>
+                        
+                        <div class="my-5 py-4 px-5 bg-white/10 backdrop-blur-sm rounded-2xl border border-gold-400/40">
+                            <p id="reveal-receiver-name" class="text-3xl sm:text-4xl font-extrabold text-gold-400 tracking-tight break-words">
+                                <!-- Recipient Name -->
+                            </p>
+                        </div>
+
+                        <p class="text-xs text-cream-200/80">
+                            🤫 Պահեք սա գաղտնի մինչև տոնը (Gardez le secret jusqu'au jour J !)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Note / Budget Display (if provided by organizer) -->
+            <div id="reveal-note-box" class="hidden max-w-md mx-auto mb-8 bg-cream-100 border border-gold-500/40 rounded-2xl p-4 text-left">
+                <p class="text-xs font-bold text-pine-900 uppercase tracking-wide flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-crimson-600"></i>
+                    <span>Կազմակերպչի նշումը (Note de l'organisateur) :</span>
+                </p>
+                <p id="reveal-note-text" class="text-sm text-slate-800 font-medium mt-1.5 break-words"></p>
+            </div>
+
+            <!-- Footer Link to Create New Game -->
+            <div class="pt-6 border-t border-cream-200">
+                <button type="button" onclick="goToOrganizer()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-pine-800 hover:text-crimson-700 transition px-4 py-2 rounded-xl hover:bg-cream-100">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Ստեղծել նոր խաղ (Créer une nouvelle partie)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-cream-200/60 text-xs">
+            <p>Շնորհավոր Ամանոր և Սուրբ Ծնունդ • Joyeux Noël et Bonne Année ❄️</p>
+        </footer>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. UTF-8 SAFE ENCODING & DECODING FOR URL HASH (Armenian + French support)
+        // =========================================================================
+        function encodePayload(obj) {
+            const jsonStr = JSON.stringify(obj);
+            // Convert UTF-8 string to percent-encoded bytes, then Base64
+            const utf8Bytes = encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, (_, p1) => {
+                return String.fromCharCode(parseInt(p1, 16));
+            });
+            // URL-safe Base64
+            return btoa(utf8Bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodePayload(encodedStr) {
+            try {
+                let base64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) {
+                    base64 += '=';
+                }
+                const binaryStr = atob(base64);
+                const percentEncoded = Array.from(binaryStr).map(char => {
+                    return '%' + ('00' + char.charCodeAt(0).toString(16)).slice(-2);
+                }).join('');
+                const jsonStr = decodeURIComponent(percentEncoded);
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                console.error("Failed to decode Secret Santa link:", e);
+                return null;
+            }
+        }
+
+        // =========================================================================
+        // 2. STATE & INITIALIZATION
+        // =========================================================================
+        const DEFAULT_COUNT = 12;
+        let currentPairs = [];
+        let showSpoilers = false;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSnowfall();
+            handleRouting();
+        });
+
+        window.addEventListener('hashchange', () => {
+            handleRouting();
+        });
+
+        function handleRouting() {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#gift=')) {
+                const token = hash.replace('#gift=', '');
+                const payload = decodePayload(token);
+                if (payload && payload.g && payload.r) {
+                    showRevealView(payload);
+                    return;
+                }
+            }
+            showOrganizerView();
+        }
+
+        // =========================================================================
+        // 3. ORGANIZER VIEW LOGIC
+        // =========================================================================
+        function showOrganizerView() {
+            document.getElementById('reveal-view').classList.add('hidden');
+            document.getElementById('organizer-view').classList.remove('hidden');
+
+            const container = document.getElementById('participants-container');
+            if (container.children.length === 0) {
+                resetToDefaultCount();
+            }
+
+            // Show helpful tip if running from local file://
+            if (window.location.protocol === 'file:') {
+                document.getElementById('local-file-warning').classList.remove('hidden');
+            }
+        }
+
+        function resetToDefaultCount() {
+            const container = document.getElementById('participants-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= DEFAULT_COUNT; i++) {
+                addParticipantRow('');
+            }
+            document.getElementById('results-section').classList.add('hidden');
+            hideError();
+        }
+
+        function addParticipantRow(value = '') {
+            const container = document.getElementById('participants-container');
+            const index = container.children.length + 1;
+
+            const row = document.createElement('div');
+            row.className = 'participant-row flex items-center gap-2 bg-white border border-slate-200 focus-within:border-pine-800 focus-within:ring-2 focus-within:ring-pine-800/15 rounded-xl px-3 py-2 transition shadow-sm';
+            
+            row.innerHTML = `
+                <span class="row-number w-6 h-6 rounded-lg bg-cream-200 text-pine-900 font-bold text-xs flex items-center justify-center shrink-0">
+                    ${index}
+                </span>
+                <input type="text" 
+                    value="${escapeHtml(value)}" 
+                    placeholder="Անուն (Prénom) #${index}" 
+                    class="participant-input w-full text-sm font-medium text-slate-800 bg-transparent focus:outline-none"
+                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); addParticipantRow(); }"
+                >
+                <button type="button" onclick="removeParticipantRow(this)" title="Հեռացնել (Supprimer)" class="text-slate-400 hover:text-crimson-600 p-1.5 rounded-lg transition shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            container.appendChild(row);
+            updateParticipantNumbers();
+        }
+
+        function removeParticipantRow(btn) {
+            const container = document.getElementById('participants-container');
+            if (container.children.length <= 2) {
+                showError('Անհրաժեշտ է առնվազն 2 մասնակից (Il faut au moins 2 participants).');
+                return;
+            }
+            btn.closest('.participant-row').remove();
+            updateParticipantNumbers();
+        }
+
+        function updateParticipantNumbers() {
+            const rows = document.querySelectorAll('#participants-container .participant-row');
+            rows.forEach((row, idx) => {
+                const num = idx + 1;
+                row.querySelector('.row-number').textContent = num;
+                row.querySelector('.participant-input').placeholder = `Անուն (Prénom) #${num}`;
+            });
+            document.getElementById('participant-count-badge').textContent = rows.length;
+            document.getElementById('participant-count-badge-fr').textContent = rows.length;
+        }
+
+        function toggleBulkModal() {
+            const panel = document.getElementById('bulk-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                // Pre-populate with existing names if any
+                const existing = Array.from(document.querySelectorAll('.participant-input'))
+                    .map(inp => inp.value.trim())
+                    .filter(Boolean);
+                if (existing.length > 0) {
+                    document.getElementById('bulk-textarea').value = existing.join('\n');
+                }
+                document.getElementById('bulk-textarea').focus();
+            }
+        }
+
+        function applyBulkNames() {
+            const raw = document.getElementById('bulk-textarea').value;
+            const names = raw.split(/\r?\n/).map(n => n.trim()).filter(n => n.length > 0);
+            if (names.length < 2) {
+                showError('Խնդրում ենք մուտքագրել առնվազն 2 անուն (Veuillez entrer au moins 2 noms).');
+                return;
+            }
+            const container = document.getElementById('participants-container');
+            container.innerHTML = '';
+            names.forEach(name => addParticipantRow(name));
+            toggleBulkModal();
+            hideError();
+        }
+
+        // =========================================================================
+        // 4. DERANGEMENT SHUFFLE (Guaranteed no self-assignment, single cycle)
+        // =========================================================================
+        function generateDerangement(names) {
+            // Create a single Hamiltonian cycle using Fisher-Yates shuffle
+            // Every person gives to the next person in the shuffled cycle, wrapping around.
+            // This guarantees:
+            // 1) Nobody gets themselves
+            // 2) Nobody gets assigned twice
+            // 3) No small 2-person loops unless N=2
+            const shuffled = [...names];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            const pairs = [];
+            for (let i = 0; i < shuffled.length; i++) {
+                const giver = shuffled[i];
+                const receiver = shuffled[(i + 1) % shuffled.length];
+                pairs.push({ giver, receiver });
+            }
+
+            // Re-order display list to match original input order so organizer finds people easily
+            return names.map(originalName => pairs.find(p => p.giver === originalName));
+        }
+
+        function runDraw() {
+            hideError();
+            const inputs = Array.from(document.querySelectorAll('.participant-input'));
+            const names = inputs.map(i => i.value.trim()).filter(n => n.length > 0);
+
+            if (names.length < 2) {
+                showError('Խնդրում ենք լրացնել առնվազն 2 մասնակցի անուն (Veuillez remplir au moins 2 prénoms).');
+                return;
+            }
+
+            // Check for duplicate names (case-insensitive)
+            const seen = new Set();
+            for (const name of names) {
+                const lower = name.toLowerCase();
+                if (seen.has(lower)) {
+                    showError(`Կրկնվող անուն՝ «${name}». Խնդրում ենք ավելացնել ազգանվան տառը (Nom en double : « ${name} ». Ajoutez une initiale).`);
+                    return;
+                }
+                seen.add(lower);
+            }
+
+            const note = document.getElementById('event-note').value.trim();
+            const pairs = generateDerangement(names);
+            const baseUrl = window.location.origin + window.location.pathname;
+
+            currentPairs = pairs.map(pair => {
+                const payload = {
+                    g: pair.giver,
+                    r: pair.receiver,
+                    n: note
+                };
+                const token = encodePayload(payload);
+                return {
+                    ...pair,
+                    url: `${baseUrl}#gift=${token}`
+                };
+            });
+
+            showSpoilers = false;
+            updateSpoilerButtonUI();
+            renderLinksList();
+
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderLinksList() {
+            const list = document.getElementById('links-list');
+            list.innerHTML = '';
+
+            currentPairs.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-cream-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm hover:border-gold-500/60 transition';
+
+                const shareText = encodeURIComponent(
+                    `🎄 Բարև, ${item.giver} (Bonjour, ${item.giver})!\nԱհա քո Գաղտնի Սանտայի հղումը (Voici ton lien Père Noël Secret) :\n${item.url}`
+                );
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-pine-800 text-gold-400 font-bold text-sm flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-pine-900 text-base truncate">${escapeHtml(item.giver)}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                ${showSpoilers 
+                                    ? `<span class="text-crimson-700 font-semibold">🎁 → ${escapeHtml(item.receiver)}</span>` 
+                                    : `<span class="inline-flex items-center gap-1 text-slate-400"><i class="fa-solid fa-lock text-[10px]"></i> Գաղտնի է (Masqué)</span>`
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="copySingleLink(${index}, this)" class="flex-1 sm:flex-initial bg-pine-800 hover:bg-pine-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Պատճենել հղումը (Copier le lien)</span>
+                        </button>
+                        <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener noreferrer" title="Ուղարկել WhatsApp-ով (Envoyer via WhatsApp)" class="bg-[#25D366] hover:bg-[#1EBE5D] text-white p-2.5 rounded-xl transition flex items-center justify-center">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                        </a>
+                        <a href="${item.url}" target="_blank" rel="noopener noreferrer" title="Բացել հղումը (Ouvrir le lien)" class="bg-cream-100 hover:bg-cream-200 text-pine-900 p-2.5 rounded-xl border border-cream-200 transition flex items-center justify-center">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                `;
+
+                list.appendChild(card);
+            });
+        }
+
+        function toggleOrganizerSpoilers() {
+            showSpoilers = !showSpoilers;
+            updateSpoilerButtonUI();
+            renderLinksList();
+        }
+
+        function updateSpoilerButtonUI() {
+            const icon = document.getElementById('spoiler-icon');
+            const text = document.getElementById('spoiler-btn-text');
+            if (showSpoilers) {
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'Թաքցնել արդյունքները (Masquer les résultats)';
+            } else {
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'Ցույց տալ ում ով է ընկել (Voir les résultats)';
+            }
+        }
+
+        function copySingleLink(index, btnElement) {
+            const item = currentPairs[index];
+            if (!item) return;
+
+            copyTextToClipboard(item.url);
+            showToast(`Հղումը պատճենված է՝ ${item.giver} (Lien copié pour ${item.giver} !)`);
+
+            const originalHTML = btnElement.innerHTML;
+            btnElement.classList.remove('bg-pine-800', 'hover:bg-pine-900');
+            btnElement.classList.add('bg-emerald-600');
+            btnElement.innerHTML = `<i class="fa-solid fa-check"></i> <span>Պատճենված է (Copié !)</span>`;
+
+            setTimeout(() => {
+                btnElement.classList.add('bg-pine-800', 'hover:bg-pine-900');
+                btnElement.classList.remove('bg-emerald-600');
+                btnElement.innerHTML = originalHTML;
+            }, 2200);
+        }
+
+        function copyAllLinksMessage() {
+            if (currentPairs.length === 0) return;
+            const lines = [
+                '🎄 Գաղտնի Սանտա (Père Noël Secret) 🎄',
+                'Գտեք ձեր անունը և բացեք ձեր անհատական հղումը (Trouvez votre prénom et ouvrez votre lien) :',
+                ''
+            ];
+            currentPairs.forEach(p => {
+                lines.push(`👤 ${p.giver} : ${p.url}`);
+            });
+
+            copyTextToClipboard(lines.join('\n'));
+            showToast('Բոլոր հղումները պատճենված են (Tous les liens sont copiés !)');
+        }
+
+        // =========================================================================
+        // 5. PARTICIPANT REVEAL VIEW LOGIC
+        // =========================================================================
+        function showRevealView(payload) {
+            document.getElementById('organizer-view').classList.add('hidden');
+            document.getElementById('reveal-view').classList.remove('hidden');
+
+            // Reset box state
+            document.getElementById('gift-closed-box').classList.remove('hidden');
+            document.getElementById('gift-opened-box').classList.add('hidden');
+
+            document.getElementById('reveal-giver-name').textContent = payload.g;
+            document.getElementById('reveal-giver-name-fr').textContent = payload.g;
+            document.getElementById('reveal-receiver-name').textContent = payload.r;
+
+            const noteBox = document.getElementById('reveal-note-box');
+            if (payload.n && payload.n.trim().length > 0) {
+                document.getElementById('reveal-note-text').textContent = payload.n;
+                noteBox.classList.remove('hidden');
+            } else {
+                noteBox.classList.add('hidden');
+            }
+        }
+
+        function openGiftReveal() {
+            document.getElementById('gift-closed-box').classList.add('hidden');
+            document.getElementById('gift-opened-box').classList.remove('hidden');
+
+            // Trigger festive confetti burst
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#C82333', '#E5B84B', '#163828', '#FFFFFF']
+                });
+            }
+        }
+
+        function goToOrganizer() {
+            history.pushState("", document.title, window.location.pathname + window.location.search);
+            showOrganizerView();
+        }
+
+        // =========================================================================
+        // 6. UTILITIES (Clipboard, Toast, Error Box, Escaping)
+        // =========================================================================
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy fallback failed', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('setup-error');
+            document.getElementById('setup-error-text').textContent = msg;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hideError() {
+            document.getElementById('setup-error').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =========================================================================
+        // 7. SUBTLE SNOWFALL BACKGROUND ANIMATION
+        // =========================================================================
+        function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakeCount = Math.min(70, Math.floor(width / 18));
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.5 + 1,
+                speedY: Math.random() * 0.8 + 0.3,
+                speedX: (Math.random() - 0.5) * 0.4,
+                opacity: Math.random() * 0.5 + 0.2
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                for (const f of flakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.fill();
+
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+
+                    if (f.y > height) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+    </script>
+</body>
+</html>
